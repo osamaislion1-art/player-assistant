@@ -10,13 +10,15 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip into images/mc-itemes
+      - name: Find and unzip into images/mc-itemes
         run: |
           mkdir -p images/mc-itemes
-          unzip -o images/*.zip -d images/mc-itemes/
+          ZIP_FILE=$(find . -maxdepth 3 -name "*.zip" | head -n 1)
+          echo "Found zip: $ZIP_FILE"
+          unzip -o "$ZIP_FILE" -d images/mc-itemes/
           find images/mc-itemes -mindepth 2 -type f -exec mv -t images/mc-itemes/ {} +
           find images/mc-itemes -mindepth 1 -type d -empty -delete
-          rm -f images/*.zip
+          rm -f *.zip images/*.zip images/*/*.zip
       - name: Commit extracted folder
         run: |
           git config user.name "github-actions[bot]"
@@ -24,4 +26,3 @@ jobs:
           git add images/mc-itemes
           git commit -m "Extract images into images/mc-itemes" || exit 0
           git push
-          
